@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AdEarn Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --bg:#0b0f14;
+  --card:#121821;
+  --green:#22c55e;
+  --yellow:#f59e0b;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#05070a,#0b0f14);
+  color:var(--text);
+}
+.container{
+  max-width:420px;
+  margin:auto;
+  padding:15px;
+}
+.header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:20px;
+  font-weight:bold;
+}
+.logo{
+  background:var(--green);
+  color:#000;
+  padding:6px 10px;
+  border-radius:10px;
+}
+.card{
+  background:linear-gradient(180deg,#141a24,#0f141c);
+  border-radius:18px;
+  padding:18px;
+  margin:15px 0;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+.btn{
+  width:100%;
+  border:none;
+  padding:14px;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+}
+.btn-green{background:var(--green);color:#022}
+.btn-yellow{background:var(--yellow);color:#111}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:14px}
+.wallet-amount{
+  font-size:36px;
+  color:var(--green);
+  margin-top:5px;
+}
+
+/* Spin wheel */
+.wheel-wrap{
+  display:flex;
+  justify-content:center;
+  margin:15px 0;
+}
+.wheel{
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  background:conic-gradient(
+    #22c55e 0deg 45deg,
+    #0ea5e9 45deg 90deg,
+    #f59e0b 90deg 135deg,
+    #374151 135deg 180deg,
+    #a855f7 180deg 225deg,
+    #ec4899 225deg 270deg,
+    #14b8a6 270deg 315deg,
+    #eab308 315deg 360deg
+  );
+  position:relative;
+  transition:transform 4s ease-out;
+}
+.pointer{
+  width:0;height:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:20px solid var(--green);
+  margin:auto;
+}
+.progress{
+  background:#1f2937;
+  height:10px;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  width:0%;
+  background:var(--yellow);
+}
+.footer{
+  text-align:center;
+  font-size:13px;
+  color:#6b7280;
+  margin:30px 0 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">₹</div>
+    AdEarn
+  </div>
+
+  <!-- Wallet -->
+  <div class="card">
+    <div class="muted">My Wallet</div>
+    <div class="wallet-amount">₹ <span id="balance">0.00</span></div>
+    <div class="muted">Total earnings</div>
+  </div>
+
+  <!-- Daily Bonus -->
+  <div class="card">
+    <div><b>🎁 Daily Bonus</b></div>
+    <div class="muted">1 day streak</div>
+    <button class="btn btn-yellow" onclick="addMoney(0.25)">Claim ₹0.25 Bonus</button>
+  </div>
+
+  <!-- Watch Ad -->
+  <div class="card">
+    <div><b>📺 Watch & Earn</b></div>
+    <div class="muted">Earn ₹0.50 per ad</div>
+    <button class="btn btn-green" onclick="addMoney(0.50)">▶ Watch Ad – Earn ₹0.50</button>
+  </div>
+
+  <!-- Spin -->
+  <div class="card center">
+    <div><b>🎡 Spin & Win</b></div>
+    <div class="pointer"></div>
+    <div class="wheel-wrap">
+      <div class="wheel" id="wheel"></div>
+    </div>
+    <button class="btn btn-yellow" onclick="spin()">SPIN NOW!</button>
+  </div>
+
+  <!-- Withdraw -->
+  <div class="card">
+    <div><b>Withdraw Earnings</b></div>
+    <div class="muted">Min ₹50 to cash out</div>
+    <div class="progress">
+      <div id="prog"></div>
+    </div>
+    <p class="muted">₹ <span id="bal2">0.00</span> / ₹50</p>
+    <button class="btn btn-yellow" onclick="withdraw()">Withdraw</button>
+  </div>
+
+  <div class="footer">© 2026 AdEarn. All rights reserved.</div>
+
+</div>
+
+<script>
+let balance=0;
+let rotation=0;
+
+function updateUI(){
+  document.getElementById("balance").innerText=balance.toFixed(2);
+  document.getElementById("bal2").innerText=balance.toFixed(2);
+  let p=Math.min((balance/50)*100,100);
+  document.getElementById("prog").style.width=p+"%";
+}
+
+function addMoney(amount){
+  balance+=amount;
+  updateUI();
+}
+
+function spin(){
+  const rewards=[0.05,0.10,0.20,0.25,0.50,1.00,2.00,0.00];
+  const win=rewards[Math.floor(Math.random()*rewards.length)];
+  rotation+=720+Math.random()*360;
+  document.getElementById("wheel").style.transform=`rotate(${rotation}deg)`;
+  setTimeout(()=>{
+    balance+=win;
+    alert("You won ₹"+win.toFixed(2));
+    updateUI();
+  },4000);
+}
+
+function withdraw(){
+  if(balance<50){
+    alert("Minimum ₹50 required");
+  }else{
+    alert("Withdraw request submitted (demo)");
+    balance=0;
+    updateUI();
+  }
+}
+
+updateUI();
+</script>
+</body>
+</html>
+<script>
+  atOptions = {
+    'key' : '3d056249e12d8953a329adcbbfe0286e',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/3d056249e12d8953a329adcbbfe0286e/invoke.js"></script><script>
+  atOptions = {
+    'key' : '3d056249e12d8953a329adcbbfe0286e',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/3d056249e12d8953a329adcbbfe0286e/invoke.js"></script>
